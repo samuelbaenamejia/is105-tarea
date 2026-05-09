@@ -3,9 +3,9 @@ module App.Monster
 open System
 open System.Threading
 
-open Utils
+open App.Utils
 
-type ProgramState = 
+type ProgramState =
 | Running
 | Terminated
 
@@ -23,13 +23,12 @@ let initialState = {
     RedrawScreen = true
 }
 
-let displayMonster state =
+let drawMonster state =
     displayMessage state.x state.y ConsoleColor.Yellow "👽"
-    state
 
-let updateMonsterKeyboard key state =
+let updateKeyboard key state =
     let newState =
-        match key with 
+        match key with
         | ConsoleKey.UpArrow -> {state with y= max 0 (state.y-1)}
         | ConsoleKey.DownArrow -> {state with y = min (Console.BufferHeight-1) (state.y+1)}
         | ConsoleKey.LeftArrow -> {state with x = max 0 (state.x-1)}
@@ -39,39 +38,23 @@ let updateMonsterKeyboard key state =
     if state <> newState then
         {newState with RedrawScreen = true}
     else
-        state 
-let processKeyboard state =
-    if Console.KeyAvailable then 
-        let k = Console.ReadKey true
-        state 
-        |> updateMonsterKeyboard k.Key
-    else
         state
 
-let redrawScreen state =
-    if state.RedrawScreen then 
-        Console.Clear()
-        state |> displayMonster
-        |> fun s ->
-            {s with RedrawScreen=false}
-    else
-        state
-
-let rec mainLoop state =
-    let newState =
-        state
-        |> processKeyboard
-        |> redrawScreen
-    if newState.ProgramState <> Terminated then 
-        Thread.Sleep 25
-        mainLoop newState
+let myLoop =
+    createMainLoop
+        [||]
+        (fun s -> s.ProgramState <> Terminated)
+        [| updateKeyboard |]
+        [| drawMonster |]
+        (fun s -> s.RedrawScreen)
+        (fun s -> {s with RedrawScreen = false})
 
 let mostrar() =
-    Console.Clear()
     Console.CursorVisible <- false
 
     initialState
-    |> mainLoop
+    |> myLoop
+    |> ignore
 
     Console.CursorVisible <- true
     Console.Clear()

@@ -2,7 +2,7 @@
   "version": 3,
   "targets": {
     "net10.0": {
-      "FSharp.Core/10.0.100": {
+      "FSharp.Core/10.1.201": {
         "type": "package",
         "compile": {
           "lib/netstandard2.1/FSharp.Core.dll": {
@@ -59,15 +59,15 @@
     }
   },
   "libraries": {
-    "FSharp.Core/10.0.100": {
-      "sha512": "086+usYoFagObWfl0HhGEOCJumdwYeqWXt7cEi1jUZj0pbUMkAH2IGsJVHTlwpLRyUXvmKxpskso0V3UjYpRQw==",
+    "FSharp.Core/10.1.201": {
+      "sha512": "s5w9LWYurZ9yZdIppoIaYLkRadyT5s3u0wbQCb0J4bQd3ubIlIWQ3Nd5+ll1y3pv5OnTS373dP8T1S/BP46QXg==",
       "type": "package",
-      "path": "fsharp.core/10.0.100",
+      "path": "fsharp.core/10.1.201",
       "files": [
         ".nupkg.metadata",
         ".signature.p7s",
         "Icon.png",
-        "fsharp.core.10.0.100.nupkg.sha512",
+        "fsharp.core.10.1.201.nupkg.sha512",
         "fsharp.core.nuspec",
         "lib/netstandard2.0/FSharp.Core.dll",
         "lib/netstandard2.0/FSharp.Core.xml",
@@ -104,29 +104,29 @@
   },
   "projectFileDependencyGroups": {
     "net10.0": [
-      "FSharp.Core >= 10.0.100"
+      "FSharp.Core >= 10.1.201"
     ]
   },
   "packageFolders": {
-    "/Users/leov/.nuget/packages/": {}
+    "C:\\Users\\Usuario\\.nuget\\packages\\": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "/Users/leov/fsharp/is3/is105_26_2_3/clase_4_29/clase_4_29.fsproj",
+      "projectUniqueName": "C:\\Users\\Usuario\\is105_26_2_3\\clase_4_29\\clase_4_29.fsproj",
       "projectName": "clase_4_29",
-      "projectPath": "/Users/leov/fsharp/is3/is105_26_2_3/clase_4_29/clase_4_29.fsproj",
-      "packagesPath": "/Users/leov/.nuget/packages/",
-      "outputPath": "/Users/leov/fsharp/is3/is105_26_2_3/clase_4_29/obj/",
+      "projectPath": "C:\\Users\\Usuario\\is105_26_2_3\\clase_4_29\\clase_4_29.fsproj",
+      "packagesPath": "C:\\Users\\Usuario\\.nuget\\packages\\",
+      "outputPath": "C:\\Users\\Usuario\\is105_26_2_3\\clase_4_29\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
-        "/Users/leov/.nuget/NuGet/NuGet.Config"
+        "C:\\Users\\Usuario\\AppData\\Roaming\\NuGet\\NuGet.Config"
       ],
       "originalTargetFrameworks": [
         "net10.0"
       ],
       "sources": {
-        "/usr/local/share/dotnet/sdk/10.0.100/FSharp/library-packs": {},
+        "C:\\Program Files\\dotnet\\sdk\\10.0.201\\FSharp\\library-packs": {},
         "https://api.nuget.org/v3/index.json": {}
       },
       "frameworks": {
@@ -140,7 +140,7 @@
         "auditLevel": "low",
         "auditMode": "all"
       },
-      "SdkAnalysisLevel": "10.0.100"
+      "SdkAnalysisLevel": "10.0.200"
     },
     "frameworks": {
       "net10.0": {
@@ -149,7 +149,7 @@
           "FSharp.Core": {
             "include": "Runtime, Compile, Build, Native, Analyzers, BuildTransitive",
             "target": "Package",
-            "version": "[10.0.100, )",
+            "version": "[10.1.201, )",
             "generatePathProperty": true
           }
         },
@@ -169,7 +169,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "/usr/local/share/dotnet/sdk/10.0.100/PortableRuntimeIdentifierGraph.json",
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.201/PortableRuntimeIdentifierGraph.json",
         "packagesToPrune": {
           "Microsoft.CSharp": "(,4.7.32767]",
           "Microsoft.VisualBasic": "(,10.4.32767]",

@@ -3,9 +3,9 @@ module App.Saludo
 open System
 open System.Threading
 
-open Utils
+open App.Utils
 
-type ProgramState = 
+type ProgramState =
 | Running
 | Terminated
 
@@ -44,23 +44,23 @@ let updateTick state =
     {state with Tick = state.Tick+1}
 
 let updateClock state =
-    if state.Tick <> 0 && state.Tick % 40 = 0 then 
+    if state.Tick <> 0 && state.Tick % 40 = 0 then
         {state with Clock=state.Clock+1;RedrawScreen=true}
     else
         state
 
 let updateSaludoKeyboard key state =
-    match key with 
+    match key with
     | ConsoleKey.Escape -> {state with ProgramState=Terminated}
     | _ -> state
 
 let updateEntryKeboard (key:ConsoleKeyInfo) state =
-    if state.EntryState = AskingForData then 
+    if state.EntryState = AskingForData then
         match key with
         | k when Char.IsLetter k.KeyChar ->
             {state with EntryData = state.EntryData+key.KeyChar.ToString(); RedrawScreen=true}
         | k ->
-            match k.Key with 
+            match k.Key with
 
             | ConsoleKey.Spacebar ->
                 {state with EntryData = state.EntryData+key.KeyChar.ToString(); RedrawScreen=true}
@@ -73,68 +73,47 @@ let updateEntryKeboard (key:ConsoleKeyInfo) state =
         state
 
 
-
-let processKeyboard state =
-    if Console.KeyAvailable then 
-        let k = Console.ReadKey true
-        state
-        |> updateSaludoKeyboard k.Key
-        |> updateEntryKeboard k
-    else
-        state
-
-let redrawClock state =
-    displayMessageRight 0 ConsoleColor.Yellow $"{state.Clock}"
+let processKeyboard (key:ConsoleKey) state =
     state
+    |> updateSaludoKeyboard key
+    |> updateEntryKeboard (ConsoleKeyInfo())
 
+let drawClock state =
+    displayMessageRight 0 ConsoleColor.Yellow $"{state.Clock}"
 
-let redrawEntry state =
-    match state.EntryState with 
+let drawEntry state =
+    match state.EntryState with
     | AskingForData ->
         displayMessage state.EntryX state.EntryY ConsoleColor.Red state.EntryLabel
         displayMessage (state.EntryX+state.EntryLabel.Length) state.EntryY ConsoleColor.Blue state.EntryData
         displayMessage (state.EntryX+state.EntryLabel.Length+state.EntryData.Length) state.EntryY ConsoleColor.Red "☠️"
     | ShowingData ->
         displayMessage state.EntryX state.EntryY ConsoleColor.Cyan $"Hola {state.EntryData}"
-    state
 
-let redrawScreen state =
-    if state.RedrawScreen then 
-        Console.Clear()
-        state
-        |> redrawClock
-        |> redrawEntry
-        |> fun s ->        
-        {s with RedrawScreen = false}
-    else
-        state
-
-let rec mainLoop state =
-    let newState =
-        state
-        |> updateTick
-        |> updateClock
-        |> processKeyboard
-        |> redrawScreen
-    if newState.ProgramState <> Terminated then 
-        Thread.Sleep 25
-        mainLoop newState
-
+let drawScreen state =
+    drawClock state
+    drawEntry state
 
 let pipeline = [|
     updateTick
     updateClock
-    processKeyboard
-    redrawScreen
 |]
-let miLoop = createMainLoop pipeline (fun s -> s.ProgramState <> Terminated)
+
+let myLoop =
+    createMainLoop
+        pipeline
+        (fun s -> s.ProgramState <> Terminated)
+        [| processKeyboard |]
+        [| drawScreen |]
+        (fun s -> s.RedrawScreen)
+        (fun s -> {s with RedrawScreen = false})
 
 let mostrar() =
     Console.Clear()
     Console.CursorVisible <- false
 
-    initialState 
-    |> miLoop
+    initialState
+    |> myLoop
     |> ignore
 
     Console.CursorVisible <- true

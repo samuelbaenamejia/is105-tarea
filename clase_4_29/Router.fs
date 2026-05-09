@@ -1,10 +1,10 @@
 module App.Router
 
-open Types
-//
-// La funcion de este modulo es decidir
-// que se muestra en la pantalla
-//
+open App.Types
+open App.Menu
+open App.Rock
+open App.Monster
+open App.Saludo
 
 type RouterState =
 | ShowingMenu
@@ -13,17 +13,25 @@ type RouterState =
 | ShowingSaludo
 | Terminated
 
+let commands = [|
+    NewRockSim, "Simulacion de Roca"
+    NewMonsterSim, "Simulacion de Monstruo"
+    NewSaludo, "Modulo de Saludo"
+    Exit, "Salir"
+|]
+
 let initialState = ShowingMenu
 
 let rec mainLoop state =
-    match state with 
-    | ShowingMenu -> 
-        match Menu.mostrar() with 
+    match state with
+    | ShowingMenu ->
+        let cmd = Menu.mostrar 20 10 commands
+        match cmd with
         | NewRockSim -> ShowingRock
         | NewMonsterSim -> ShowingMonster
         | NewSaludo -> ShowingSaludo
         | Exit -> Terminated
-    | ShowingRock -> 
+    | ShowingRock ->
         Rock.mostrar()
         ShowingMenu
     | ShowingMonster ->

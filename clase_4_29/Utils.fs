@@ -12,29 +12,35 @@ let displayMessageRight y color (msg:string) =
     displayMessage start y color msg
 
 
-let createMainLoop (pipeline: ('state -> 'state) array)  (isRunning: ('state -> bool)) =
-    let rec mainLoop (state:'state) =
+let createMainLoop pipeline isProgrammingRunning keyboardPipeline  drawPipeline needToRedraw clearRedraw =
+
+    let processKeyboard (state:'State) =
+        if Console.KeyAvailable then
+            let k = Console.ReadKey true
+            keyboardPipeline
+            |> Array.fold (fun acc f -> acc |> f k.Key) state
+        else
+            state
+
+    let redrawScreen (state:'State) =
+        if needToRedraw state then
+            Console.Clear()
+            drawPipeline
+            |> Array.iter (fun f -> f state)
+            clearRedraw state
+        else
+            state
+
+    let rec mainLoop (state:'State) =
         pipeline
-        |> Array.fold (fun acc f -> f acc) state
+        |> Array.fold ( fun acc f -> f acc) state
+        |> processKeyboard
+        |> redrawScreen
         |> fun newState ->
-            if isRunning newState then 
+            if isProgrammingRunning newState then
                 Thread.Sleep 25
                 newState |> mainLoop
             else
                 newState
-    
-    mainLoop
 
-
-let createMainLoop2 pipeline  isRunning =
-    let rec mainLoop (state:'state) =
-        pipeline
-        |> Array.fold (fun acc f -> f acc) state
-        |> fun newState ->
-            if isRunning newState then 
-                Thread.Sleep 25
-                newState |> mainLoop
-            else
-                newState
-    
     mainLoop

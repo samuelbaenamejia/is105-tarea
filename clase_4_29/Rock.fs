@@ -40,59 +40,57 @@ let updateRock state =
         let t = float (state.Tick-state.StartTime)*0.025
         let y = state.G/2.0*t**2.0
         let pixelY = min (Console.BufferHeight-1) (int (y*300.0/float Console.BufferHeight))
-        
-        if pixelY <> state.Y then 
+
+        if pixelY <> state.Y then
             {state with Y=pixelY;RedrawScreen=true}
         else
             state
     else
         state
 
-let redrawScreen state =
-    if state.RedrawScreen then 
-        Console.Clear()
-        displayMessage state.X state.Y ConsoleColor.Red "🪨"
-        {state with RedrawScreen = false}
-    else
-        state
+
+let redrawRock state =
+    displayMessage state.X state.Y ConsoleColor.Red "🪨"
+
 
 let updateRockKeyboard key state =
     let newState =
-        match key with 
+        match key with
         | ConsoleKey.Enter ->
             {state with StartTime=state.Tick;Y=0}
         | ConsoleKey.Escape ->
             {state with RockState = Terminated}
         | _ -> state
 
-    if newState <> state then 
+    if newState <> state then
         {newState with RedrawScreen=true}
     else
         state
-let processKeyboard state =
-    if Console.KeyAvailable then 
-        let k = Console.ReadKey true
-        state
-        |> updateRockKeyboard k.Key
-    else
-        state
-let rec mainLoop state =
-    let newState = 
-        state
-        |> updateTick // Este es un timer
-        |> updateRock
-        |> processKeyboard
-        |> redrawScreen
-    if newState.RockState = Falling then 
-        Thread.Sleep 25
-        mainLoop newState
+
+
+
+let pipeline = [|
+    updateTick
+    updateRock
+|]
+
+
+let myLoop =
+    createMainLoop
+        pipeline
+        (fun s -> s.RockState = Falling)
+        [| updateRockKeyboard|]
+        [| redrawRock|]
+        (fun s -> s.RedrawScreen)
+        (fun s -> {s with RedrawScreen=false})
 
 let mostrar() =
     let oldForeground = Console.ForegroundColor
     Console.CursorVisible <- false
 
     initialState
-    |> mainLoop
+    |> myLoop
+    |> ignore
 
     Console.CursorVisible <- true
     Console.ForegroundColor <- oldForeground
